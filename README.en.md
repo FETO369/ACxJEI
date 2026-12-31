@@ -4,6 +4,12 @@ A small client-side Minecraft **1.21.1 / NeoForge** mod that keeps the search fi
 
 > Current version: **0.1a** (early release). [中文说明](README.md)
 
+## Preview
+
+![The AnvilCraft crate query 561561 is mirrored in JEI's search box](docs/images/search-sync-demo.png)
+
+The `561561` query entered in AnvilCraft's crate search box is mirrored in JEI's search box (bottom right).
+
 ## Features
 
 - **Two-way text synchronization** for typing, deleting, pasting, clearing, and committed IME input.

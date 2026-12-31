@@ -3,8 +3,12 @@
 一个用于 Minecraft **1.21.1 / NeoForge** 的轻量客户端模组：把 **AnvilCraft** 仓储界面的搜索栏与 **Just Enough Items（JEI）** 的搜索栏连接起来，输入任意一边，另一边立即同步。
 
 > 简单来说就是和AE一样双向同步搜索，完全是AI完成的，应该后续不会更新了
-> ![Uploading 9e334f5210929a3af5ae67c9d89bf3cd.png…]()
 
+## 界面预览
+
+![AnvilCraft 板条箱搜索框中的 561561 已同步到 JEI 搜索框](docs/images/search-sync-demo.png)
+
+图中在 AnvilCraft 板条箱搜索框输入的 `561561` 已同步到 JEI 搜索框（右下角）。
 
 ## 功能
 
@@ -77,7 +81,7 @@ Linux 或 macOS 可使用 `sh scripts/fetch-anvilcraft.sh` 和 `./gradlew clean 
 ## 验证与故障排查
 
 - 构建方式、已做的手动验证和可重复的检查步骤见 [docs/testing.md](docs/testing.md)。
-- 当前仓库不包含游戏过程中的截图、崩溃日志、玩家存档或私有整合包文件。
+- 仓库仅包含一张说明搜索同步效果的界面截图；不包含崩溃日志、玩家存档或私有整合包文件。
 - 如果你的整合包在 **ACxJEI 加载之前**出现 NeoForge `FMLConfig.getBoolConfigValue` / `DisplayWindow` 的启动空指针，这通常是 NeoForge 早期窗口配置竞态，而不是搜索同步逻辑。可参考[启动故障排查](docs/troubleshooting.md)，先备份配置，再判断是否需要调整 `earlyWindowControl`，不要直接关闭或删除模组来“修复”一个发生在模组加载前的堆栈。
 
 ## 开发与反馈
