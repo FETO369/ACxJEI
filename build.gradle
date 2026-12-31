@@ -1,0 +1,91 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.147'
+}
+
+group = 'dev.acxjei'
+version = '0.1a'
+
+repositories {
+    def aliyunPublic = maven {
+        name = 'Aliyun Public Mirror'
+        url = 'https://maven.aliyun.com/repository/public'
+    }
+    def neoforgedMirror = maven {
+        name = 'NeoForged CDN Mirror'
+        url = 'https://neoforged.forgecdn.net/releases'
+    }
+    // ModDevGradle 会把官方 NeoForged 仓库重新加到列表头部；把可达镜像也移到它前面，
+    // 否则 Gradle 会先访问超时的官方地址，根本不会尝试后面的镜像。
+    remove(aliyunPublic)
+    add(0, aliyunPublic)
+    remove(neoforgedMirror)
+    add(0, neoforgedMirror)
+    // ModDevGradle 自己还会注入 mojang-meta；同一 CDN 也镜像了它，重写掉不可达的官方主机。
+    repositories.withType(MavenArtifactRepository).configureEach {
+        if (it.url.host == 'maven.neoforged.net') {
+            it.url = uri(it.url.toString().replace('https://maven.neoforged.net/', 'https://neoforged.forgecdn.net/'))
+        }
+    }
+    mavenCentral()
+    maven {
+        name = 'JEI'
+        url = 'https://maven.blamejared.com/'
+    }
+}
+
+dependencies {
+    // AnvilCraft is a runtime dependency. Keep its release jar outside the output so it is not bundled.
+    compileOnly files('libs/anvilcraft-neoforge-1.21.1-1.6.0.jar')
+    // Compile against the oldest JEI API supported by this build; only stable API types are used.
+    compileOnly 'mezz.jei:jei-1.21.1-common-api:19.70.0.469'
+    compileOnly 'mezz.jei:jei-1.21.1-neoforge-api:19.70.0.469'
+}
+
+neoForge {
+    version = '21.1.268'
+    runs {
+        client {
+            client()
+            gameDirectory = file('run')
+            // The actual Rapid Optimization pack has well over a hundred mods.
+            jvmArguments.add('-Xmx6G')
+            if (project.hasProperty('acxjeiQuickPlay')) {
+                programArgument('--quickPlaySingleplayer')
+                programArgument(project.property('acxjeiQuickPlay').toString())
+            }
+        }
+    }
+}
+
+// The mod compiles for Java 21, but test the client on the same Java 25 runtime
+// that the user's launcher uses. ModDevGradle's run model picks the toolchain itself.
+tasks.matching { it.name == 'runClient' }.configureEach {
+    if (it instanceof JavaExec) {
+        it.javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        })
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('jar') {
+    archiveFileName = 'ACxJEI0.1a.jar'
+    manifest {
+        attributes(
+            'Implementation-Title': 'ACxJEI',
+            'Implementation-Version': project.version,
+            'Specification-Title': 'acxjei'
+        )
+    }
+}

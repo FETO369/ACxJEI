@@ -1,0 +1,30 @@
+# Gradle and local build output
+.gradle/
+build/
+**/build/
+
+# Local game runtime and diagnostics
+run/
+*.log
+crash-reports/
+.diagnostics/
+.tools/
+.setup-cache/
+
+# Downloaded compile-only dependency; fetched by scripts/fetch-anvilcraft.*
+libs/*.jar
+
+# IDE and operating-system files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+Thumbs.db
+.DS_Store
+
+# Local environment overrides and secrets
+gradle-local.properties
+.env
+.env.*
